@@ -1,0 +1,267 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidStudentProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.level is int && data.level >= 1 && data.level <= 500 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 36500 &&
+             data.weeklyXpGoal is int && data.weeklyXpGoal >= 50 && data.weeklyXpGoal <= 10000 &&
+             data.weeklyXpEarned is int && data.weeklyXpEarned >= 0 && data.weeklyXpEarned <= 100000 &&
+             data.focusTrack is string && data.focusTrack.size() >= 1 && data.focusTrack.size() <= 50 &&
+             data.skyMood in ['CURIOUS', 'PROUD', 'FOCUSED', 'CELEBRATING'] &&
+             data.preferredLanguage is string && data.preferredLanguage.size() >= 2 && data.preferredLanguage.size() <= 12 &&
+             data.unlockedAchievements is list && data.unlockedAchievements.size() <= 30 &&
+             (data.unlockedAchievements.size() == 0 || data.unlockedAchievements[0] is string) &&
+             data.dailyActivityXp is list && data.dailyActivityXp.size() == 7 &&
+             data.dailyActivityXp[0] is int &&
+             data.completedNodeIds is list && data.completedNodeIds.size() <= 60 &&
+             (data.completedNodeIds.size() == 0 || data.completedNodeIds[0] is string) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLearningGoal(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.track is string && data.track.size() >= 2 && data.track.size() <= 40 &&
+             data.targetDays is int && data.targetDays >= 1 && data.targetDays <= 365 &&
+             data.completedSteps is int && data.completedSteps >= 0 && data.completedSteps <= data.totalSteps &&
+             data.totalSteps is int && data.totalSteps >= 1 && data.totalSteps <= 50 &&
+             (!('aiRoadmapSummary' in data) || (data.aiRoadmapSummary is string && data.aiRoadmapSummary.size() <= 600)) &&
+             data.status in ['ACTIVE', 'COMPLETED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDailyMission(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.description is string && data.description.size() >= 2 && data.description.size() <= 200 &&
+             data.category in ['CODING', 'CONCEPT', 'VOICE_PRACTICE', 'PROJECT'] &&
+             data.xpReward is int && data.xpReward >= 10 && data.xpReward <= 500 &&
+             data.progress is int && data.progress >= 0 && data.progress <= data.target &&
+             data.target is int && data.target >= 1 && data.target <= 20 &&
+             data.missionCompleted is bool &&
+             data.dateKey is string && data.dateKey.size() >= 4 && data.dateKey.size() <= 20 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProjectShowcase(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 400 &&
+             data.techStack is list && data.techStack.size() <= 8 &&
+             (data.techStack.size() == 0 || data.techStack[0] is string) &&
+             data.worldId is string && data.worldId.size() >= 1 && data.worldId.size() <= 40 &&
+             (!('aiFeedback' in data) || (data.aiFeedback is string && data.aiFeedback.size() <= 800)) &&
+             data.featured is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChallengeAttempt(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.challengeId is string && data.challengeId.size() >= 1 && data.challengeId.size() <= 60 &&
+             data.worldId is string && data.worldId.size() >= 1 && data.worldId.size() <= 40 &&
+             data.submittedCode is string && data.submittedCode.size() >= 1 && data.submittedCode.size() <= 2000 &&
+             data.passed is bool &&
+             data.score is int && data.score >= 0 && data.score <= 100 &&
+             (!('aiReview' in data) || (data.aiReview is string && data.aiReview.size() <= 800)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'xp', 'level', 'streakDays',
+                         'weeklyXpGoal', 'weeklyXpEarned', 'focusTrack', 'skyMood',
+                         'preferredLanguage', 'unlockedAchievements', 'dailyActivityXp',
+                         'completedNodeIds', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'xp', 'level', 'streakDays',
+                         'weeklyXpGoal', 'weeklyXpEarned', 'focusTrack', 'skyMood',
+                         'preferredLanguage', 'unlockedAchievements', 'dailyActivityXp',
+                         'completedNodeIds', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStudentProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidStudentProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'xp', 'level', 'streakDays', 'weeklyXpGoal',
+                         'weeklyXpEarned', 'focusTrack', 'skyMood', 'preferredLanguage',
+                         'unlockedAchievements', 'dailyActivityXp', 'completedNodeIds', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /goals/{goalId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(goalId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(goalId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'track', 'targetDays',
+                           'completedSteps', 'totalSteps', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'track', 'targetDays',
+                           'completedSteps', 'totalSteps', 'aiRoadmapSummary',
+                           'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidLearningGoal(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(goalId) &&
+                         isValidLearningGoal(incoming()) &&
+                         existing().status != 'COMPLETED' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completedSteps', 'status', 'aiRoadmapSummary', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(goalId);
+      }
+
+      match /missions/{missionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(missionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(missionId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'description', 'category', 'xpReward',
+                           'progress', 'target', 'missionCompleted', 'dateKey', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'description', 'category', 'xpReward',
+                           'progress', 'target', 'missionCompleted', 'dateKey', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDailyMission(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(missionId) &&
+                         isValidDailyMission(incoming()) &&
+                         existing().missionCompleted == false &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'progress', 'missionCompleted', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(missionId);
+      }
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(projectId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'summary', 'techStack',
+                           'worldId', 'featured', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'summary', 'techStack',
+                           'worldId', 'aiFeedback', 'featured', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidProjectShowcase(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(projectId) &&
+                         isValidProjectShowcase(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'summary', 'techStack', 'aiFeedback', 'featured', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(projectId);
+      }
+
+      match /challenges/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'challengeId', 'worldId', 'submittedCode',
+                           'passed', 'score', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'challengeId', 'worldId', 'submittedCode',
+                           'passed', 'score', 'aiReview', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidChallengeAttempt(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(attemptId) &&
+                         isValidChallengeAttempt(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'submittedCode', 'passed', 'score', 'aiReview', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(attemptId);
+      }
+    }
+  }
+}

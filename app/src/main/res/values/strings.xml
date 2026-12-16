@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">SkillMap AI</string>
+    <string name="nav_journey">Journey</string>
+    <string name="nav_worlds">Worlds</string>
+    <string name="nav_sky">Ask SKY</string>
+    <string name="nav_studio">Studio</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_tagline">Chart your skills with SKY, your 3D AI learning companion</string>
+    <string name="cd_sky_mascot">SKY 3D learning companion mascot</string>
+    <string name="cd_world_banner">Interactive skill worlds constellation</string>
+    <string name="cd_achievement_banner">SkillMap AI achievement showcase prism</string>
+</resources>

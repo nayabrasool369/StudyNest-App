@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "536754961934",
+    "project_id": "skillmap-ai-fc3dc",
+    "storage_bucket": "skillmap-ai-fc3dc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:536754961934:android:531674b1a9094a530c865f",
+        "android_client_info": {
+          "package_name": "com.aistudio.skillmapai.k7m2px"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "536754961934-4jibk9j3pqi1f7946aj7rctvldcee094.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.skillmapai.k7m2px",
+            "certificate_hash": "c5e45839b975331002648456055acd794e6ce214"
+          }
+        },
+        {
+          "client_id": "536754961934-9tb2er3ohlesn4godlh9q1onmf0dfdd0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCakm--g3Z6BSKGYvBWfIb_chvSlcNvUo4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "536754961934-9tb2er3ohlesn4godlh9q1onmf0dfdd0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

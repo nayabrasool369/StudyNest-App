@@ -1,0 +1,6 @@
+{
+  "name": "SkillMap AI",
+  "description": "Interactive AI-powered student skill mapping, coding challenges, and learning journeys with SKY mentor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

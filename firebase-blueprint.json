@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Authenticated student's SkillMap AI progression profile, XP, weekly milestones, and SKY mentor preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the student." },
+        "displayName": { "type": "string", "description": "Student display name." },
+        "xp": { "type": "integer", "description": "Total experience points earned." },
+        "level": { "type": "integer", "description": "Current student level." },
+        "streakDays": { "type": "integer", "description": "Active learning streak in days." },
+        "weeklyXpGoal": { "type": "integer", "description": "Weekly XP milestone target." },
+        "weeklyXpEarned": { "type": "integer", "description": "XP earned toward current week's milestone." },
+        "focusTrack": { "type": "string", "description": "Primary learning track chosen by the student." },
+        "skyMood": { "type": "string", "enum": ["CURIOUS", "PROUD", "FOCUSED", "CELEBRATING"], "description": "Current mood state of SKY companion." },
+        "preferredLanguage": { "type": "string", "description": "BCP-47 language code for SKY multilingual voice." },
+        "unlockedAchievements": { "type": "array", "description": "List of unlocked achievement IDs (max 30)." },
+        "dailyActivityXp": { "type": "array", "description": "7-day XP activity array." },
+        "completedNodeIds": { "type": "array", "description": "List of mastered skill node IDs (max 60)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": [
+        "userId", "displayName", "xp", "level", "streakDays",
+        "weeklyXpGoal", "weeklyXpEarned", "focusTrack", "skyMood",
+        "preferredLanguage", "unlockedAchievements", "dailyActivityXp",
+        "completedNodeIds", "createdAt", "updatedAt"
+      ]
+    },
+    "LearningGoal": {
+      "title": "LearningGoal",
+      "description": "Personalized learning goal with AI roadmap summary and milestone progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "track": { "type": "string" },
+        "targetDays": { "type": "integer" },
+        "completedSteps": { "type": "integer" },
+        "totalSteps": { "type": "integer" },
+        "aiRoadmapSummary": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "track", "targetDays", "completedSteps", "totalSteps", "status", "createdAt", "updatedAt"]
+    },
+    "DailyMission": {
+      "title": "DailyMission",
+      "description": "Personalized daily mission with XP reward and completion progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["CODING", "CONCEPT", "VOICE_PRACTICE", "PROJECT"] },
+        "xpReward": { "type": "integer" },
+        "progress": { "type": "integer" },
+        "target": { "type": "integer" },
+        "missionCompleted": { "type": "boolean" },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "description", "category", "xpReward", "progress", "target", "missionCompleted", "dateKey", "createdAt", "updatedAt"]
+    },
+    "ProjectShowcase": {
+      "title": "ProjectShowcase",
+      "description": "Student project showcase entry with tech stack tags and optional SKY AI review.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "techStack": { "type": "array" },
+        "worldId": { "type": "string" },
+        "aiFeedback": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "summary", "techStack", "worldId", "featured", "createdAt", "updatedAt"]
+    },
+    "ChallengeAttempt": {
+      "title": "ChallengeAttempt",
+      "description": "Saved coding challenge submission and AI evaluation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "challengeId": { "type": "string" },
+        "worldId": { "type": "string" },
+        "submittedCode": { "type": "string" },
+        "passed": { "type": "boolean" },
+        "score": { "type": "integer" },
+        "aiReview": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "challengeId", "worldId", "submittedCode", "passed", "score", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Private student progression profile owned by userId."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/LearningGoal" },
+      "description": "Personalized learning goals owned by userId."
+    },
+    "/users/{userId}/missions/{missionId}": {
+      "schema": { "$ref": "#/entities/DailyMission" },
+      "description": "Personalized daily missions owned by userId."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectShowcase" },
+      "description": "Student project showcases owned by userId."
+    },
+    "/users/{userId}/challenges/{attemptId}": {
+      "schema": { "$ref": "#/entities/ChallengeAttempt" },
+      "description": "Coding challenge submissions owned by userId."
+    }
+  }
+}
